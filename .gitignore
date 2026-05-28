@@ -1,0 +1,7 @@
+# Local Claude Code overrides — keep example settings tracked, ignore real ones
+.claude/settings.json
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS noise
+.DS_Store
