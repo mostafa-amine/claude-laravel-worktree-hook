@@ -120,6 +120,34 @@ a turn. If either reports a problem it exits `2`, which — combined with
 issues before stopping. It's wired up in the example settings alongside the
 worktree hook; drop it if you don't want it.
 
+## Bonus: shell helpers (`cw`, `wt-list`, `wt-clean`)
+
+[`shell-helpers.sh`](shell-helpers.sh) is a small set of optional shell
+functions that wrap the everyday commands around the hook. They read the **same**
+configuration (`CLAUDE_BASE`, `WORKTREE_BRANCH_PREFIX`, `WORKTREE_DB_PREFIX`), so
+a worktree the hook builds is torn down with matching branch and database names.
+
+| Function | What it does |
+| --- | --- |
+| `cw <slug> [base]` | Creates and enters a Claude worktree. Running `claude -w` is what fires the `WorktreeCreate` hook, so the agent lands directly in a provisioned environment. Forks from `CLAUDE_BASE` (or `main`) unless you pass a base branch. |
+| `wt-list` | Lists the Claude worktrees in the current repo. |
+| `wt-clean <name>` | The inverse of the create hook: removes the worktree, deletes its branch, drops its database, and unlinks it from Herd. It reads DB credentials from the worktree's `.env` before deleting it, so it works even when MySQL isn't passwordless `root`. |
+
+Source the file from your `~/.zshrc` or `~/.bashrc` (works in both shells):
+
+```bash
+# clone this repo somewhere, then:
+source ~/path/to/claude-laravel-worktree-hook/shell-helpers.sh
+```
+
+Typical loop:
+
+```bash
+cw keep-464-extend-cubby        # create + enter the worktree (hook provisions it)
+# ... let the agent work, open a PR ...
+wt-clean keep-464-extend-cubby  # tear it all back down
+```
+
 ## Linux notes
 
 The script targets macOS but adapts easily:
